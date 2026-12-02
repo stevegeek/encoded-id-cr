@@ -77,17 +77,25 @@ describe EncodedId::ReversibleId do
       id.encode([" 12 "]).should eq id.encode(12)
       id.encode(["1_0"]).should eq id.encode(10)
       id.encode([2.0]).should eq id.encode(2)
+      id.encode(["12"]).should eq id.encode(12)
+      id.encode([12.0]).should eq id.encode(12)
     end
 
     it "raises InvalidInputError for strings and floats that are not integers" do
       id = EncodedId::ReversibleId.sqids
-      ["", "abc", "12abc", "1.5", "0x1A"].each do |value|
+      ["", "x", "abc", "12abc", "1.5", "0x1A"].each do |value|
         expect_raises(EncodedId::InvalidInputError, /must be integers/) { id.encode([value]) }
       end
-      [1.9, Float64::NAN, Float64::INFINITY].each do |value|
+      [1.5, 1.9, Float64::NAN, Float64::INFINITY].each do |value|
         expect_raises(EncodedId::InvalidInputError, /must be integers/) { id.encode([value]) }
       end
       expect_raises(EncodedId::InvalidInputError) { id.encode([1e20]) }
+    end
+
+    it "raises InvalidInputError for integers above Int64::MAX" do
+      id = EncodedId::ReversibleId.sqids
+      expect_raises(EncodedId::InvalidInputError, /must fit in Int64/) { id.encode(UInt64::MAX) }
+      expect_raises(EncodedId::InvalidInputError, /must fit in Int64/) { id.encode([UInt64::MAX]) }
     end
 
     it "encodes 4611686018427387903 and raises above it" do
