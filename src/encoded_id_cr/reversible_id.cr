@@ -94,7 +94,7 @@ module EncodedId
     getter hex_encoding : HexEncoding
 
     def encode(value : Int) : String
-      encode_int64s([value.to_i64])
+      encode_int64s([integer_input(value)])
     end
 
     # Elements may be integers, integral floats or base-10 integer strings;
@@ -156,6 +156,8 @@ module EncodedId
 
     private def integer_input(value : Int) : Int64
       value.to_i64
+    rescue OverflowError
+      raise InvalidInputError.new("IDs to be encoded must fit in Int64, got #{value.inspect}")
     end
 
     private def integer_input(value : Float) : Int64
